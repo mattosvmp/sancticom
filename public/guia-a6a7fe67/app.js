@@ -5,8 +5,8 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const lost = $("#lost"), slot = $("#balloonSlot"), lore = $("#lore");
-const map = $("#map"); // a "janela" do mapa (o Leaflet desenha dentro de #leaflet)
+const lost = $("#hg-lost"), slot = $("#hg-balloonSlot"), lore = $("#hg-lore");
+const map = $("#hg-map"); // a "janela" do mapa (o Leaflet desenha dentro de #leaflet)
 
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M12 3v2"/><path d="M8 7h8l-1 2H9z"/><rect x="8" y="9" width="8" height="10" rx="2"/><path d="M12 12v4M9 21h6"/></svg>';
 
@@ -20,9 +20,9 @@ const ZOOM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 // Foto com o botão "Ampliar" no canto. Usada no balão do mapa e nos fatos.
 const photoHTML = (p, cls) => `
-  <div class="photo">
+  <div class="hg-photo">
     <img class="${cls}" src="${esc(p.photo)}" alt="Foto de ${esc(p.name)}" loading="lazy" width="1376" height="768">
-    <button class="photo__zoom" type="button" aria-label="Ampliar foto de ${esc(p.name)}" title="Ampliar">${ZOOM_ICON}</button>
+    <button class="hg-photo__zoom" type="button" aria-label="Ampliar foto de ${esc(p.name)}" title="Ampliar">${ZOOM_ICON}</button>
   </div>`;
 
 let places = {};      // id do lugar → { name, x, y, photo }
@@ -44,7 +44,7 @@ async function loadLore() {
   events = data.events;
   places = Object.fromEntries(data.places.map((p) => [p.id, p]));
 
-  $("#leaflet").setAttribute("aria-label", data.map.alt);
+  $("#hg-leaflet").setAttribute("aria-label", data.map.alt);
   setupMap(data.map);
 
   // Mapa da região (Takistan e vizinhos), se existir no lore.json.
@@ -52,23 +52,23 @@ async function loadLore() {
     const r = data.region;
     regionData = r;
     regionAreas = Object.fromEntries((r.areas || []).map((a) => [a.id, a]));
-    $("#regionLeaflet").setAttribute("aria-label", r.alt);
-    $("#regionCredit").textContent = r.credit;
-    if (r.creditUrl) $("#regionCredit").href = r.creditUrl;
-    $("#regionToggle").hidden = false;
+    $("#hg-regionLeaflet").setAttribute("aria-label", r.alt);
+    $("#hg-regionCredit").textContent = r.credit;
+    if (r.creditUrl) $("#hg-regionCredit").href = r.creditUrl;
+    $("#hg-regionToggle").hidden = false;
   }
 
   // Faixa de anos: o rótulo curto é o primeiro ano do "when"
   // ("1998–1999" → "1998"; "desde 2005" → "2005"; "hoje" fica "hoje").
-  $("#years").innerHTML = events.map((e, i) => {
+  $("#hg-years").innerHTML = events.map((e, i) => {
     const short = (e.when.match(/\d{4}/) || [e.when])[0];
     return `<button type="button" data-step="${i}" title="${esc(e.title)}">
-      <span class="years__dot" aria-hidden="true"></span>${esc(short)}</button>`;
+      <span class="hg-years__dot" aria-hidden="true"></span>${esc(short)}</button>`;
   }).join("");
 
   if (data.source) {
     const label = data.source.replace(/^https?:\/\//, "");
-    $("#loreSource").innerHTML =
+    $("#hg-loreSource").innerHTML =
       `Fonte: <a href="${esc(data.source)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   }
 }
@@ -80,7 +80,7 @@ function go(i) {
   const ids = e.places || [];
   leaflet?.closePopup(); // balão aberto de outro lugar: fecha antes de mudar o fato
 
-  document.querySelectorAll("#years button").forEach((b, j) => {
+  document.querySelectorAll("#hg-years button").forEach((b, j) => {
     if (j === current) b.setAttribute("aria-current", "step");
     else b.removeAttribute("aria-current");
   });
@@ -88,21 +88,21 @@ function go(i) {
   const photos = ids.map((id) => places[id]).filter((p) => p.photo);
   // Fato com lugar no mapa: o cartão desce para a base do mapa, deixando
   // o centro livre para o foco. Sem lugar: fica no canto direito.
-  $("#mapCard").classList.toggle("is-bottom", ids.length > 0);
-  $("#fact").innerHTML = `
-    <p class="fact__when">${esc(e.when)}</p>
-    <h6 class="fact__title">${esc(e.title)}</h6>
-    <p class="fact__text">${esc(e.fact)}</p>`;
-  $("#factPhotos").hidden = !photos.length;
-  $("#factPhotos").innerHTML = photos.map((p) => `
+  $("#hg-mapCard").classList.toggle("hg-is-bottom", ids.length > 0);
+  $("#hg-fact").innerHTML = `
+    <p class="hg-fact__when">${esc(e.when)}</p>
+    <h6 class="hg-fact__title">${esc(e.title)}</h6>
+    <p class="hg-fact__text">${esc(e.fact)}</p>`;
+  $("#hg-factPhotos").hidden = !photos.length;
+  $("#hg-factPhotos").innerHTML = photos.map((p) => `
     <figure data-place="${esc(p.id)}">
       ${photoHTML(p, "")}
       <figcaption>${esc(p.name)}</figcaption>
     </figure>`).join("");
 
-  $("#count").textContent = `${current + 1} de ${events.length}`;
-  $("#prev").disabled = current === 0;
-  $("#next").disabled = current === events.length - 1;
+  $("#hg-count").textContent = `${current + 1} de ${events.length}`;
+  $("#hg-prev").disabled = current === 0;
+  $("#hg-next").disabled = current === events.length - 1;
 
   showRegion(false); // trocar de fato sempre volta para o mapa de Nasdara
   showPins(ids);
@@ -122,7 +122,7 @@ function go(i) {
 function setupMap(m) {
   S = m.size / 2 ** m.maxNativeZoom;
   const bounds = L.latLngBounds([-S, 0], [0, S]);
-  leaflet = newMap("leaflet", bounds);
+  leaflet = newMap("hg-leaflet", bounds);
   L.tileLayer(m.tiles, {
     bounds,
     noWrap: true,                     // o mapa não se repete para os lados
@@ -263,20 +263,20 @@ function smoothZoom(m, delta) {
 // enquadramento anterior.
 function placeDot(m, latLng, p, reset) {
   const marker = L.marker(latLng, {
-    icon: L.divIcon({ className: "", iconSize: [0, 0], html: '<span class="place-dot"></span>' }),
+    icon: L.divIcon({ className: "", iconSize: [0, 0], html: '<span class="hg-place-dot"></span>' }),
     title: p.name,      // dica ao passar o mouse
     keyboard: true,     // focável com Tab, abre com Enter
     riseOnHover: true,  // o ponto sob o mouse fica por cima dos outros
   }).bindPopup(`
-    ${p.photo ? photoHTML(p, "place-pop__photo") : ""}
-    <b class="place-pop__name">${esc(p.name)}</b>
-    <span class="place-pop__kind">${esc(p.kind)}</span>
-    ${p.note ? `<p class="place-pop__note">${esc(p.note)}</p>` : ""}
-    ${p.photoCredit ? `<small class="place-pop__credit">${esc(p.photoCredit)}</small>` : ""}`,
+    ${p.photo ? photoHTML(p, "hg-place-pop__photo") : ""}
+    <b class="hg-place-pop__name">${esc(p.name)}</b>
+    <span class="hg-place-pop__kind">${esc(p.kind)}</span>
+    ${p.note ? `<p class="hg-place-pop__note">${esc(p.note)}</p>` : ""}
+    ${p.photoCredit ? `<small class="hg-place-pop__credit">${esc(p.photoCredit)}</small>` : ""}`,
     // Com foto, o balão fica mais largo. A foto tem altura reservada no
     // CSS (aspect-ratio), então o balão não "pula" quando ela carrega.
     {
-      className: "place-pop",
+      className: "hg-place-pop",
       closeButton: true,
       autoPan: false, // quem posiciona o mapa é zoomToPlace, não o Leaflet
       offset: [0, -2],
@@ -289,7 +289,7 @@ function placeDot(m, latLng, p, reset) {
     x.title = "Fechar e voltar ao mapa";
     // O Leaflet não deixa cliques de dentro do balão "subirem" para a
     // página, então o botão de ampliar é ligado aqui, a cada abertura.
-    e.popup.getElement().querySelector(".photo")?.addEventListener("click", () => openPhoto(p));
+    e.popup.getElement().querySelector(".hg-photo")?.addEventListener("click", () => openPhoto(p));
     zoomToPlace(m, latLng, e.popup);
   });
   marker.on("popupclose", reset);
@@ -316,7 +316,7 @@ function zoomToPlace(m, latLng, popup) {
 function labelSpace() {
   let w = 0;
   pinLayer.eachLayer((mk) => {
-    const label = mk.getElement()?.querySelector(".map-pin__label");
+    const label = mk.getElement()?.querySelector(".hg-map-pin__label");
     if (label) w = Math.max(w, 20 + label.offsetWidth);
   });
   return w;
@@ -341,9 +341,9 @@ function clampCenter(m, c, z) {
 // Quantos pixels do mapa m o cartão do fato cobre: pela direita (cartão
 // no canto) ou por baixo (cartão na base, ou tela estreita).
 function cardSpace(m) {
-  const card = $("#mapCard");
+  const card = $("#hg-mapCard");
   // Recolhido (só o botão "i") ou outro mapa: não cobre nada.
-  if (m !== leaflet || card.classList.contains("is-min")) return { right: 0, bottom: 0 };
+  if (m !== leaflet || card.classList.contains("hg-is-min")) return { right: 0, bottom: 0 };
   const space = 12; // margem do cartão até a borda do mapa
   // Cartão mais largo que meio mapa = está deitado na base. (Antes isto
   // lia o "top" do CSS, mas o navegador devolve a posição em px, nunca
@@ -382,7 +382,7 @@ function showPins(ids) {
       icon: L.divIcon({
         className: "",
         iconSize: [0, 0],
-        html: `<span class="map-pin"><span class="map-pin__label">${esc(p.name)}</span></span>`,
+        html: `<span class="hg-map-pin"><span class="hg-map-pin__label">${esc(p.name)}</span></span>`,
       }),
       keyboard: false,
       interactive: false, // cliques passam para o ponto embaixo (que abre o popup)
@@ -441,7 +441,7 @@ function frame(ids) {
 function setupRegionMap() {
   const r = regionData;
   const bounds = L.latLngBounds([-r.height, 0], [0, r.width]);
-  regionMap = newMap("regionLeaflet", bounds);
+  regionMap = newMap("hg-regionLeaflet", bounds);
   L.imageOverlay(r.image, bounds, { alt: r.alt }).addTo(regionMap);
 
   // Cidades: pontinhos sobre os pontos pretos do próprio mapa.
@@ -459,7 +459,7 @@ function setupRegionMap() {
       icon: L.divIcon({
         className: "",
         iconSize: [0, 0],
-        html: `<span class="area area--${esc(a.style)}" data-area="${esc(a.id)}">${text}</span>`,
+        html: `<span class="hg-area hg-area--${esc(a.style)}" data-area="${esc(a.id)}">${text}</span>`,
       }),
       keyboard: true,
     }).addTo(regionMap);
@@ -473,7 +473,7 @@ function setupRegionMap() {
 // Enquadra o mapa da região cobrindo a janela inteira.
 // animate: true ao voltar de um lugar (fechar o balão).
 function frameRegion(animate = false) {
-  if (!regionMap || $("#region").hidden) return;
+  if (!regionMap || $("#hg-region").hidden) return;
   regionMap.invalidateSize();
   const { x: W, y: H } = regionMap.getSize();
   const cover = Math.log2(Math.max(W / regionData.width, H / regionData.height));
@@ -487,11 +487,11 @@ function frameRegion(animate = false) {
 function showRegion(on) {
   leaflet?.closePopup();
   regionMap?.closePopup();
-  $("#region").hidden = !on;
-  map.classList.toggle("is-region", on); // janela no formato do mapa da região
-  $("#regionToggle").setAttribute("aria-pressed", String(on));
-  $("#regionToggle").textContent = on ? "← Voltar para Nasdara" : "Ver Takistan e vizinhos";
-  $("#regionInfo").hidden = !on;
+  $("#hg-region").hidden = !on;
+  map.classList.toggle("hg-is-region", on); // janela no formato do mapa da região
+  $("#hg-regionToggle").setAttribute("aria-pressed", String(on));
+  $("#hg-regionToggle").textContent = on ? "← Voltar para Nasdara" : "Ver Takistan e vizinhos";
+  $("#hg-regionInfo").hidden = !on;
   if (on) {
     if (!regionMap) setupRegionMap(); // só cria quando aparece (precisa de tamanho)
     frameRegion();
@@ -502,14 +502,14 @@ function showRegion(on) {
 // Mostra o resumo de um ponto abaixo do mapa (null = texto de ajuda).
 function showArea(id) {
   const a = regionAreas[id];
-  $("#regionInfo").innerHTML = a
+  $("#hg-regionInfo").innerHTML = a
     ? `<b>${esc(a.name)}</b> ${esc(a.summary)}`
     : "Toque num ponto do mapa para saber o que é cada lugar.";
-  document.querySelectorAll("#regionLeaflet .area").forEach((b) =>
-    b.classList.toggle("is-active", b.dataset.area === id));
+  document.querySelectorAll("#hg-regionLeaflet .hg-area").forEach((b) =>
+    b.classList.toggle("hg-is-active", b.dataset.area === id));
 }
-$("#regionToggle").addEventListener("click", () =>
-  showRegion($("#regionToggle").getAttribute("aria-pressed") !== "true"));
+$("#hg-regionToggle").addEventListener("click", () =>
+  showRegion($("#hg-regionToggle").getAttribute("aria-pressed") !== "true"));
 
 // Se a largura mudar (girar o celular, redimensionar a janela), reenquadra.
 new ResizeObserver(() => {
@@ -518,22 +518,22 @@ new ResizeObserver(() => {
 }).observe(map);
 
 // ---- Navegação ----------------------------------------------------------------------
-$("#prev").addEventListener("click", () => go(current - 1));
-$("#next").addEventListener("click", () => go(current + 1));
-$("#years").addEventListener("click", (e) => {
+$("#hg-prev").addEventListener("click", () => go(current - 1));
+$("#hg-next").addEventListener("click", () => go(current + 1));
+$("#hg-years").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-step]");
   if (b) go(Number(b.dataset.step));
 });
 // Setas do teclado trocam o fato quando o foco está dentro do guia.
 // Com o foco no mapa, as setas movem o mapa (padrão do Leaflet), não o fato.
 // Recolher / abrir o cartão do fato.
-$("#cardMin").addEventListener("click", () => {
-  const min = $("#mapCard").classList.toggle("is-min");
+$("#hg-cardMin").addEventListener("click", () => {
+  const min = $("#hg-mapCard").classList.toggle("hg-is-min");
   // Recolhido, o cartão vira só um botão redondo de informação ("i").
-  $("#cardMin").setAttribute("aria-expanded", String(!min));
-  $("#cardMin").textContent = min ? "i" : "−";
-  $("#cardMin").title = min ? "Mostrar o fato do ano" : "Recolher";
-  $("#cardMin").setAttribute("aria-label", min ? "Mostrar o fato do ano" : "Recolher o fato");
+  $("#hg-cardMin").setAttribute("aria-expanded", String(!min));
+  $("#hg-cardMin").textContent = min ? "i" : "−";
+  $("#hg-cardMin").title = min ? "Mostrar o fato do ano" : "Recolher";
+  $("#hg-cardMin").setAttribute("aria-label", min ? "Mostrar o fato do ano" : "Recolher o fato");
   frame(events[current].places || []); // reenquadra com o espaço novo
 });
 
@@ -544,19 +544,19 @@ $("#cardMin").addEventListener("click", () => {
 let storyLoaded = false;
 
 function showStory(on) {
-  $("#story").hidden = !on;
-  $("#map").hidden = on;
-  $("#yearsBar").hidden = on; // a faixa de anos (e o livro) some: o "Voltar" faz o papel
-  $("#regionInfo").hidden = true;
-  $("#storyBtn").setAttribute("aria-expanded", String(on));
-  $("#storyBtn").classList.toggle("is-on", on);
+  $("#hg-story").hidden = !on;
+  $("#hg-map").hidden = on;
+  $("#hg-yearsBar").hidden = on; // a faixa de anos (e o livro) some: o "Voltar" faz o papel
+  $("#hg-regionInfo").hidden = true;
+  $("#hg-storyBtn").setAttribute("aria-expanded", String(on));
+  $("#hg-storyBtn").classList.toggle("hg-is-on", on);
   if (on) {
     leaflet?.closePopup();
     if (!storyLoaded) loadStory();
-    $("#storyScroll").focus({ preventScroll: true });
+    $("#hg-storyScroll").focus({ preventScroll: true });
   } else {
     frame(events[current].places || []); // o mapa volta: reenquadra
-    $("#storyBtn").focus(); // o foco volta para o botão que abriu a aba
+    $("#hg-storyBtn").focus(); // o foco volta para o botão que abriu a aba
   }
 }
 
@@ -568,56 +568,56 @@ async function loadStory() {
     renderStory(await res.json());
   } catch (err) {
     storyLoaded = false; // tenta de novo na próxima vez
-    $("#storyState").innerHTML = 'Não deu para carregar a história agora. <a href="https://haufen.com.br/historia" target="_blank" rel="noopener">Ler no site ↗</a>';
+    $("#hg-storyState").innerHTML = 'Não deu para carregar a história agora. <a href="https://haufen.com.br/historia" target="_blank" rel="noopener">Ler no site ↗</a>';
   }
 }
 
 function renderStory(st) {
-  $("#storySite").href = st.source;
+  $("#hg-storySite").href = st.source;
   const when = new Date(st.fetchedAt).toLocaleDateString("pt-BR");
-  $("#storyState").hidden = true;
+  $("#hg-storyState").hidden = true;
 
   // Sumário: as partes viram grupos; os capítulos, itens numerados.
   const toc = st.chapters.map((c) => {
     const first = c.blocks[0] || {};
     const link = `href="#h-${esc(c.id)}" data-to="h-${esc(c.id)}"`;
-    if (first.kind === "parte") return `<li class="toc__part"><a ${link}>${first.html}</a></li>`;
-    const n = first.number ? `<span class="toc__n">${esc(first.number)}</span> ` : "";
+    if (first.kind === "parte") return `<li class="hg-toc__part"><a ${link}>${first.html}</a></li>`;
+    const n = first.number ? `<span class="hg-toc__n">${esc(first.number)}</span> ` : "";
     const d = first.detail ? ` <small>${esc(first.detail)}</small>` : "";
     return `<li><a ${link}>${n}${first.kind === "titulo" ? first.html : esc(c.title)}${d}</a></li>`;
   }).join("");
 
   const block = (b) => {
     switch (b.kind) {
-      case "parte": return `<h3 class="story__part">${b.html}</h3>`;
-      case "titulo": return `<h4 class="story__title">${b.number ? `<span class="story__n">${esc(b.number)}</span> ` : ""}${b.html}${b.detail ? ` <small>${esc(b.detail)}</small>` : ""}</h4>`;
-      case "destaque": return `<p class="story__quote">${b.html}</p>`;
-      case "marco": return `<h5 class="story__mark">${b.html}</h5>`;
-      case "marco-item": return `<h6 class="story__mark story__mark--item">${b.html}</h6>`;
-      case "marco-texto": return `<p class="story__mark-text">${b.html}</p>`;
-      case "marco-item-texto": return `<p class="story__mark-text story__mark-text--item">${b.html}</p>`;
+      case "parte": return `<h3 class="hg-story__part">${b.html}</h3>`;
+      case "titulo": return `<h4 class="hg-story__title">${b.number ? `<span class="hg-story__n">${esc(b.number)}</span> ` : ""}${b.html}${b.detail ? ` <small>${esc(b.detail)}</small>` : ""}</h4>`;
+      case "destaque": return `<p class="hg-story__quote">${b.html}</p>`;
+      case "marco": return `<h5 class="hg-story__mark">${b.html}</h5>`;
+      case "marco-item": return `<h6 class="hg-story__mark hg-story__mark--item">${b.html}</h6>`;
+      case "marco-texto": return `<p class="hg-story__mark-text">${b.html}</p>`;
+      case "marco-item-texto": return `<p class="hg-story__mark-text hg-story__mark-text--item">${b.html}</p>`;
       default: return `<p>${b.html}</p>`;
     }
   };
 
-  $("#storyBody").innerHTML = `
-    <p class="story__kicker">História da temporada</p>
-    <h2 class="story__name">${esc(st.title)}</h2>
-    <nav class="toc" aria-label="Sumário"><p class="toc__label">Sumário</p><ol>${toc}</ol></nav>
-    ${st.chapters.map((c) => `<section class="story__chapter" id="h-${esc(c.id)}">${c.blocks.map(block).join("")}</section>`).join("")}
-    <p class="story__foot">Fonte: <a href="${esc(st.source)}" target="_blank" rel="noopener">${esc(st.source.replace(/^https?:\/\//, ""))}</a> · lida em ${esc(when)}</p>`;
+  $("#hg-storyBody").innerHTML = `
+    <p class="hg-story__kicker">História da temporada</p>
+    <h2 class="hg-story__name">${esc(st.title)}</h2>
+    <nav class="hg-toc" aria-label="Sumário"><p class="hg-toc__label">Sumário</p><ol>${toc}</ol></nav>
+    ${st.chapters.map((c) => `<section class="hg-story__chapter" id="h-${esc(c.id)}">${c.blocks.map(block).join("")}</section>`).join("")}
+    <p class="hg-story__foot">Fonte: <a href="${esc(st.source)}" target="_blank" rel="noopener">${esc(st.source.replace(/^https?:\/\//, ""))}</a> · lida em ${esc(when)}</p>`;
 }
 
-$("#tourBtn").addEventListener("click", () => tour.start());
-$("#storyBtn").addEventListener("click", () => showStory($("#story").hidden));
-$("#storyBack").addEventListener("click", () => showStory(false));
+$("#hg-tourBtn").addEventListener("click", () => tour.start());
+$("#hg-storyBtn").addEventListener("click", () => showStory($("#hg-story").hidden));
+$("#hg-storyBack").addEventListener("click", () => showStory(false));
 // Links do sumário: rolam só a caixa da história (não a página inteira).
-$("#storyBody").addEventListener("click", (e) => {
+$("#hg-storyBody").addEventListener("click", (e) => {
   const a = e.target.closest("a[data-to]");
   if (!a) return;
   e.preventDefault();
   const target = document.getElementById(a.dataset.to);
-  const box = $("#storyScroll");
+  const box = $("#hg-storyScroll");
   // offsetTop é medido a partir da caixa (ela tem position: relative).
   box.scrollTo({ top: target.offsetTop - 8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
@@ -627,19 +627,19 @@ $("#storyBody").addEventListener("click", (e) => {
 // explicando o que ele faz. O recorte aceso é um quadro com uma sombra
 // gigante (box-shadow de 9999px): tudo fora dele fica escuro.
 const TOUR = [
-  { el: "#years", title: "Linha do tempo",
+  { el: "#hg-years", title: "Linha do tempo",
     text: "Cada ponto é um ano da história de Nasdara. Toque num ano para ver o que aconteceu nele." },
-  { el: "#mapCard", title: "O fato do ano",
+  { el: "#hg-mapCard", title: "O fato do ano",
     text: "Aqui aparece o que aconteceu, com fotos dos lugares. Use ← e → para andar pelos fatos. O − recolhe o cartão num botão \"i\"." },
-  { el: "#leaflet", title: "O mapa de Nasdara",
+  { el: "#hg-leaflet", title: "O mapa de Nasdara",
     text: "Arraste para mover e use a roda, a pinça ou o + e − para aproximar. Toque num ponto para ver o nome, a foto e a história do lugar." },
-  { el: "#regionToggle", title: "Takistan e vizinhos",
+  { el: "#hg-regionToggle", title: "Takistan e vizinhos",
     text: "Mostra onde Nasdara fica no mundo e o que há nos países ao redor." },
-  { el: "#storyBtn", title: "História completa",
+  { el: "#hg-storyBtn", title: "História completa",
     text: "Abre a história inteira da temporada, com sumário, direto do site do Haufen." },
-  { el: "#tourBtn", title: "Rever o tour",
+  { el: "#hg-tourBtn", title: "Rever o tour",
     text: "Se esquecer o que algum botão faz, toque na bússola para ver este tour de novo." },
-  { el: "#lost", title: "Pronto!",
+  { el: "#hg-lost", title: "Pronto!",
     text: "Para fechar o guia, toque aqui de novo. Ele é só consulta: nada do que você vê aqui entra no seu texto." },
 ];
 
@@ -648,19 +648,19 @@ const tour = (() => {
 
   function build() {
     ring = document.createElement("div");
-    ring.className = "tour-ring";
+    ring.className = "hg-tour-ring";
     card = document.createElement("div");
-    card.className = "tour-card";
+    card.className = "hg-tour-card";
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
-    card.setAttribute("aria-labelledby", "tourTitle");
+    card.setAttribute("aria-labelledby", "hg-tourTitle");
     card.innerHTML = `
-      <p class="tour-card__step" id="tourStep"></p>
-      <h6 class="tour-card__title" id="tourTitle"></h6>
-      <p class="tour-card__text" id="tourText"></p>
-      <div class="tour-card__actions">
-        <button class="tour-card__skip" type="button" data-tour="stop">Pular</button>
-        <span class="tour-card__dots" id="tourDots" aria-hidden="true"></span>
+      <p class="hg-tour-card__step" id="hg-tourStep"></p>
+      <h6 class="hg-tour-card__title" id="hg-tourTitle"></h6>
+      <p class="hg-tour-card__text" id="hg-tourText"></p>
+      <div class="hg-tour-card__actions">
+        <button class="hg-tour-card__skip" type="button" data-tour="stop">Pular</button>
+        <span class="hg-tour-card__dots" id="hg-tourDots" aria-hidden="true"></span>
         <button class="r-btn r-btn--secondary r-btn--sm" type="button" data-tour="prev">Voltar</button>
         <button class="r-btn r-btn--primary r-btn--sm" type="button" data-tour="next">Próximo</button>
       </div>`;
@@ -678,8 +678,8 @@ const tour = (() => {
     if (!ring) build();
     lastFocus = document.activeElement;
     // O tour mostra a linha do tempo, não a aba da história.
-    if (!$("#story").hidden) showStory(false);
-    if ($("#mapCard").classList.contains("is-min")) $("#cardMin").click();
+    if (!$("#hg-story").hidden) showStory(false);
+    if ($("#hg-mapCard").classList.contains("hg-is-min")) $("#hg-cardMin").click();
     document.addEventListener("keydown", onKey, true); // true = antes dos outros
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -689,8 +689,8 @@ const tour = (() => {
   function stop() {
     if (i < 0) return;
     i = -1;
-    ring.classList.remove("is-on");
-    card.classList.remove("is-on");
+    ring.classList.remove("hg-is-on");
+    card.classList.remove("hg-is-on");
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", place);
     window.removeEventListener("scroll", place, true);
@@ -709,16 +709,16 @@ const tour = (() => {
     if (n < 0) return;
     i = n;
     const step = TOUR[i];
-    $("#tourStep").textContent = `${i + 1} de ${TOUR.length}`;
-    $("#tourTitle").textContent = step.title;
-    $("#tourText").textContent = step.text;
-    $("#tourDots").innerHTML = TOUR.map((_, j) => `<i class="${j === i ? "is-on" : ""}"></i>`).join("");
+    $("#hg-tourStep").textContent = `${i + 1} de ${TOUR.length}`;
+    $("#hg-tourTitle").textContent = step.title;
+    $("#hg-tourText").textContent = step.text;
+    $("#hg-tourDots").innerHTML = TOUR.map((_, j) => `<i class="${j === i ? "hg-is-on" : ""}"></i>`).join("");
     card.querySelector('[data-tour="prev"]').hidden = i === 0;
     card.querySelector('[data-tour="next"]').textContent = i === TOUR.length - 1 ? "Concluir" : "Próximo";
     const el = $(step.el);
     el.scrollIntoView({ block: "nearest", behavior: "auto" });
-    ring.classList.add("is-on");
-    card.classList.add("is-on");
+    ring.classList.add("hg-is-on");
+    card.classList.add("hg-is-on");
     place();
     card.querySelector('[data-tour="next"]').focus();
   }
@@ -755,28 +755,28 @@ const tour = (() => {
 })();
 
 // ---- Visualizador de fotos ---------------------------------------------------------
-const viewer = $("#viewer");
+const viewer = $("#hg-viewer");
 function openPhoto(p) {
-  $("#viewerImg").src = p.photo;
-  $("#viewerImg").alt = `Foto de ${p.name}`;
-  $("#viewerName").textContent = p.name;
-  $("#viewerCredit").textContent = p.photoCredit || "";
+  $("#hg-viewerImg").src = p.photo;
+  $("#hg-viewerImg").alt = `Foto de ${p.name}`;
+  $("#hg-viewerName").textContent = p.name;
+  $("#hg-viewerCredit").textContent = p.photoCredit || "";
   viewer.showModal();
 }
-$("#viewerClose").addEventListener("click", () => viewer.close());
+$("#hg-viewerClose").addEventListener("click", () => viewer.close());
 // Clique fora da foto (no fundo escuro) também fecha.
 viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
 
 // Fotos dos fatos: um ouvinte só no #fact pega o clique de qualquer foto
 // ("delegação de eventos"), mesmo as criadas depois, ao trocar de fato.
-$("#factPhotos").addEventListener("click", (e) => {
+$("#hg-factPhotos").addEventListener("click", (e) => {
   const fig = e.target.closest("[data-place]");
-  if (fig && e.target.closest(".photo")) openPhoto(places[fig.dataset.place]);
+  if (fig && e.target.closest(".hg-photo")) openPhoto(places[fig.dataset.place]);
 });
 
 // Setas do teclado trocam o fato, tanto na linha do tempo quanto no balão.
 const arrowKeys = (e) => {
-  if (!$("#story").hidden) return; // na aba da história, as setas rolam o texto
+  if (!$("#hg-story").hidden) return; // na aba da história, as setas rolam o texto
   if (e.target.closest(".leaflet-container")) return;
   if (e.key === "ArrowLeft") go(current - 1);
   if (e.key === "ArrowRight") go(current + 1);
@@ -801,10 +801,10 @@ function open() {
   lore.hidden = false; // primeiro mostra, depois mede o mapa em go()
   // Sempre abre na linha do tempo, mesmo que a aba da história tenha
   // ficado aberta da última vez.
-  $("#story").hidden = true;
-  $("#map").hidden = $("#yearsBar").hidden = false;
-  $("#storyBtn").setAttribute("aria-expanded", "false");
-  $("#storyBtn").classList.remove("is-on");
+  $("#hg-story").hidden = true;
+  $("#hg-map").hidden = $("#hg-yearsBar").hidden = false;
+  $("#hg-storyBtn").setAttribute("aria-expanded", "false");
+  $("#hg-storyBtn").classList.remove("hg-is-on");
   go(0);
   // Primeira vez: o tour começa sozinho (depois que o mapa se ajeitou).
   let seen = false;
@@ -832,7 +832,7 @@ slot.addEventListener("click", (e) => {
 // ---- Seletor de tema (só no protótipo) ----------------------------------------
 // Começa no tema do sistema; o botão força o outro via <html data-theme>.
 // O tokens.css já tem as variáveis dos dois temas.
-const themeBtn = $("#theme");
+const themeBtn = $("#hg-theme");
 const systemLight = window.matchMedia("(prefers-color-scheme: light)");
 function currentTheme() {
   return document.documentElement.dataset.theme || (systemLight.matches ? "light" : "dark");
