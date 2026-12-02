@@ -1,0 +1,596 @@
+/* Só o layout desta página. Cores, fontes e componentes vêm de
+   /tokens.css (gerado do tokens.json) e /ds/components/bundle.css.
+   Tudo aqui usa tokens, então funciona nos temas claro e escuro. */
+.wrap { padding: var(--space-6) 16px; max-width: 760px; margin: 0 auto; }
+.balloon-slot { position: relative; z-index: 3; }
+.balloon-slot:empty { display: none; }
+
+/* ---- Guia de Nasdara: um fato por vez --------------------------------------
+   Um cartão só: faixa de anos, mapa, fato e setas. Tudo com tokens, então
+   funciona nos temas claro e escuro. */
+.lore[hidden] { display: none; }
+.lore {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-200);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.lore__note { margin: 0; font: 400 12px/16px var(--font-sans); color: var(--ink-muted); }
+.lore__note a { color: var(--sand); }
+
+/* Faixa de anos: 8 colunas iguais ligadas por uma linha. Sem rolagem. */
+.years {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;   /* um botão por coluna... */
+  grid-auto-columns: 1fr;   /* ...todas da mesma largura */
+}
+.years::before { /* a linha que liga os pontos */
+  content: ""; position: absolute; left: 6%; right: 6%; top: 9px; /* altura do centro dos pontos */
+  border-top: 1px solid var(--line-strong);
+}
+.years button {
+  position: relative;
+  display: grid; justify-items: center; gap: 4px;
+  padding: 4px 0;
+  border: 0; background: none; cursor: pointer;
+  font: 500 11px/14px var(--font-sans);
+  color: var(--ink-muted);
+}
+.years__dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--bg-200);
+  border: 1.5px solid var(--line-strong);
+}
+.years button:hover { color: var(--ink); }
+.years button:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; border-radius: var(--radius-sm); }
+.years button[aria-current="step"] { color: var(--sand); font-weight: 700; }
+.years button[aria-current="step"] .years__dot { background: var(--sand); border-color: var(--sand); transform: scale(1.3); }
+
+/* ---- Mapa ------------------------------------------------------------------
+   #map é a "janela"; o Leaflet desenha o mapa interativo dentro de
+   #leaflet (arrastar, zoom com roda/pinça, botões + e −). */
+.map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.map__leaflet {
+  position: absolute; inset: 0;
+  background: #c9a983; /* cor do deserto da imagem, enquanto ela carrega */
+  font-family: var(--font-sans);
+  cursor: grab;
+}
+.map__leaflet:active { cursor: grabbing; }
+.map__leaflet:focus-visible { outline: 2px solid var(--sand); outline-offset: -2px; }
+
+/* Botões + e − do Leaflet com a mesma cara dos outros botões sobre o mapa. */
+.map .leaflet-bar { border: 0; box-shadow: none; border-radius: var(--radius-sm); overflow: hidden; }
+.map .leaflet-bar a {
+  width: 32px; height: 32px; line-height: 32px;
+  background: rgba(24, 24, 26, .82);
+  color: #ececec;
+  border-bottom-color: rgba(255, 255, 255, .12);
+  font: 600 18px/32px var(--font-sans);
+}
+.map .leaflet-bar a:hover { background: rgba(24, 24, 26, .95); color: #fff; }
+.map .leaflet-bar a.leaflet-disabled { color: #6b6b70; background: rgba(24, 24, 26, .6); }
+
+.map__full {
+  position: absolute; right: 8px; bottom: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 24, 26, .78);
+  color: #ececec;
+  font: 500 11px/18px var(--font-sans);
+  text-decoration: none;
+}
+.map__full:hover { background: rgba(24, 24, 26, .92); }
+.map__full:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+
+/* Botão "Ver Takistan e vizinhos": canto superior esquerdo do mapa.
+   Fica sempre por cima (z-index) para também servir de "Voltar". */
+.map__toggle {
+  position: absolute; left: 8px; top: 8px; z-index: 1200; /* acima do Leaflet (até 1000) */
+  height: 28px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-pill);
+  background: rgba(24, 24, 26, .82);
+  color: #ececec;
+  font: 600 12px/16px var(--font-sans);
+  cursor: pointer;
+}
+.map__toggle:hover { background: rgba(24, 24, 26, .95); }
+.map__toggle:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+.map__toggle[aria-pressed="true"] { background: #e3b25a; color: #18181a; }
+
+/* Mapa da região: cobre a janela. A caixa interna tem a proporção da
+   imagem (1276 × 1036) e a altura toda da janela, então o marcador em %
+   cai no lugar certo. As laterais vazias usam o bege do próprio mapa. */
+.map__region[hidden] { display: none; }
+.map__region {
+  position: absolute; inset: 0; z-index: 1100; /* cobre o Leaflet */
+  display: grid; place-items: center;
+  background: #e2d5b4;
+}
+#regionLeaflet { background: #e2d5b4; } /* bege do mapa, enquanto a imagem carrega */
+/* Crédito no canto inferior ESQUERDO (o direito é dos botões + e −). */
+#regionCredit { right: auto; left: 8px; z-index: 1001; }
+/* Com a região aberta, a janela do mapa toma a proporção da imagem da
+   região: ela ocupa a largura toda, sem faixas nas laterais. Ao voltar,
+   o ResizeObserver do app.js reenquadra o mapa de Nasdara. */
+.map.is-region { aspect-ratio: 1276 / 1036; }
+
+/* Marcador do lugar (criado pelo Leaflet como divIcon). Fica sempre do
+   mesmo tamanho, em qualquer zoom. A imagem é igual nos dois temas, então
+   as cores são fixas. */
+.map-pin {
+  position: absolute;
+  display: block;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #e3b25a;
+  box-shadow: 0 0 0 2px #18181a;
+  transform: translate(-50%, -50%); /* centraliza o ponto na coordenada */
+  animation: pin-pulse 1.6s ease-out .5s 2;
+}
+.map-pin__label {
+  position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: #e3b25a;
+  color: #18181a;
+  font: 700 13px/18px var(--font-sans);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+@keyframes pin-pulse {
+  0%   { box-shadow: 0 0 0 2px #18181a, 0 0 0 0 rgba(227, 178, 90, .8); }
+  100% { box-shadow: 0 0 0 2px #18181a, 0 0 0 16px rgba(227, 178, 90, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .map-pin { animation: none; } }
+
+/* ---- Fato ---------------------------------------------------------------------- */
+.fact { display: grid; gap: var(--space-1); min-height: 120px; }
+.fact__when {
+  margin: 0;
+  font: 700 11px/16px var(--font-type);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--sand);
+}
+.fact__title { margin: 0; font: 600 16px/22px var(--font-sans); color: var(--ink); }
+.fact__text { margin: 0; font: 400 14px/22px var(--font-sans); color: var(--ink); }
+.fact__photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.fact__photos figure { margin: 0; display: grid; gap: 4px; }
+.fact__photos .photo { border-radius: var(--radius-sm); overflow: hidden; }
+.fact__photos img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.fact__photos figcaption { font: 500 12px/16px var(--font-sans); color: var(--ink-muted); }
+
+/* ---- Setas ---------------------------------------------------------------------- */
+.steps { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.steps__count { font: 500 12px/16px var(--font-sans); color: var(--ink-muted); }
+.steps .r-btn:disabled { opacity: .4; cursor: default; }
+
+/* ---- Botão "Tá se sentindo perdido?" -------------------------------------
+   No bundle ele é tracejado, com ícone num círculo: destoava dos outros
+   botões do site. Aqui ele vira um botão secundário comum (pílula, borda
+   sólida), e só o ícone mantém a areia do guia. */
+.r-lost {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  padding: 0 var(--space-3);
+}
+.r-lost .r-lost__icon { width: auto; height: auto; background: none; color: var(--sand); }
+.r-lost .r-lost__icon svg { width: 15px; height: 15px; }
+.r-lost:hover { border-color: var(--ink-muted); background: var(--bg-300); color: var(--ink); }
+.r-lost[aria-pressed="true"] { border-color: var(--sand); background: var(--bg-300); color: var(--ink); }
+.r-lost[aria-pressed="true"] .r-lost__icon { background: none; color: var(--sand); }
+
+/* ---- Seletor de tema (só no protótipo) ---------------------------------- */
+.proto-bar { display: flex; justify-content: flex-end; margin-bottom: var(--space-3); }
+
+/* ---- Balão do guia --------------------------------------------------------
+   No bundle ele é "papel" nos dois temas. Aqui usa as cores da interface,
+   como a linha do tempo: fundo do editor, borda fina, sem sombra. */
+.r-balloon {
+  background: var(--bg-200);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+/* A ponta do balão: dois triângulos feitos com bordas CSS (um elemento de
+   largura 0 com só a borda de cima colorida vira um triângulo).
+   ::before, na cor da borda, fica 1px maior e por baixo: é o contorno.
+   ::after, na cor do fundo, fica por cima e cobre a linha da borda do
+   balão na base da ponta. O bundle usava um quadrado girado, que ficava
+   desalinhado com a borda; anulamos aquilo aqui. */
+.r-balloon::before,
+.r-balloon::after {
+  content: "";
+  position: absolute;
+  width: 0; height: 0;
+  background: none;
+  transform: none;
+  border-radius: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-bottom-width: 0;
+}
+.r-balloon::before {
+  left: 35px; bottom: -10px;
+  border-width: 10px 10px 0;
+  border-top-color: var(--line-strong);
+}
+.r-balloon::after {
+  left: 36px; bottom: -9px;
+  border-width: 9px 9px 0;
+  border-top-color: var(--bg-200);
+}
+.r-balloon__who { font-family: var(--font-sans); letter-spacing: .06em; color: var(--ink-muted); }
+.r-balloon__who svg { color: var(--sand); }
+.r-balloon__text q { background: color-mix(in srgb, var(--sand) 18%, transparent); }
+
+.r-balloon .r-chip { border-color: var(--line-strong); color: var(--ink); }
+.r-balloon .r-chip:hover { background: var(--bg-300); }
+.r-balloon .r-chip--main { background: var(--ink); color: var(--bg-100); border-color: var(--ink); }
+.r-balloon .r-chip--main:hover { background: var(--ink-muted); border-color: var(--ink-muted); }
+.r-balloon .r-chip:focus-visible { outline-color: var(--sand); }
+
+/* ---- Pontos clicáveis do mapa da região ------------------------------------
+   A imagem é igual nos dois temas, então as cores são fixas (areia + escuro),
+   com contorno para aparecer sobre o bege e sobre o azul do mar. */
+.area {
+  position: absolute;
+  transform: translate(-50%, -50%); /* centraliza o botão na coordenada */
+  display: grid; place-items: center;
+  border: 0; cursor: pointer;
+  font: 700 12px/1 var(--font-sans);
+  color: #18181a;
+  background: #e3b25a;
+  box-shadow: 0 0 0 2px #18181a, 0 1px 4px rgba(0, 0, 0, .35);
+  transition: transform .15s;
+}
+.area:hover { transform: translate(-50%, -50%) scale(1.12); }
+.area:focus-visible { outline: 2px solid #18181a; outline-offset: 3px; }
+.area.is-active { background: #18181a; color: #e3b25a; box-shadow: 0 0 0 2px #e3b25a; }
+
+.area--dot  { width: 16px; height: 16px; border-radius: 50%; animation: pin-pulse 1.6s ease-out .3s 2; }
+.area--info { width: 20px; height: 20px; border-radius: 50%; font-family: Georgia, serif; font-style: italic; }
+.area--label { height: 24px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .area--dot { animation: none; } }
+
+/* Resumo abaixo do mapa. */
+.region-info[hidden] { display: none; }
+.region-info {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--sand);
+  background: var(--bg-100);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font: 400 13px/20px var(--font-sans);
+  color: var(--ink);
+  min-height: 40px; /* não "pula" quando o texto troca */
+}
+.region-info b { color: var(--sand); margin-right: 4px; }
+
+/* ---- Lugares no mapa de Nasdara --------------------------------------------
+   Pontinho clicável ao lado do nome escrito no mapa. Cores fixas: a imagem
+   é igual nos dois temas. */
+.place-dot {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #e3b25a;
+  box-shadow: 0 0 0 2px #18181a;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform .15s;
+}
+.place-dot:hover { transform: translate(-50%, -50%) scale(1.4); }
+.leaflet-marker-icon:focus-visible { outline: none; }
+.leaflet-marker-icon:focus-visible .place-dot { box-shadow: 0 0 0 2px #18181a, 0 0 0 5px #e3b25a; }
+.map-pin { pointer-events: none; } /* o marcador grande não "rouba" o clique do ponto */
+
+/* Balão (popup) do lugar, com as cores da interface (segue o tema). */
+.place-pop .leaflet-popup-content-wrapper {
+  background: var(--bg-100);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.place-pop .leaflet-popup-tip { background: var(--bg-100); box-shadow: none; }
+.place-pop .leaflet-popup-content { margin: 8px 12px; font: 400 13px/19px var(--font-sans); }
+.place-pop__name { display: block; font-weight: 600; font-size: 14px; }
+.place-pop__kind {
+  display: block;
+  font: 700 10px/16px var(--font-type);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--sand);
+}
+.place-pop .place-pop__note { margin: 6px 0 0; }
+.place-pop__photo {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 16 / 9; object-fit: cover; /* reserva o espaço antes de carregar */
+  margin-bottom: 8px;
+  border-radius: 2px;
+}
+/* X do balão: botão redondo no canto, visível até por cima da foto. */
+.place-pop a.leaflet-popup-close-button {
+  top: 6px; right: 6px;
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  font: 400 20px/1 var(--font-sans);
+  color: #f3efe6;
+  background: rgba(24, 24, 26, .8);
+  border-radius: 50%;
+  z-index: 1;
+}
+.place-pop a.leaflet-popup-close-button:hover { color: #e3b25a; background: rgba(24, 24, 26, .95); }
+.place-pop a.leaflet-popup-close-button:focus-visible { outline: 2px solid #e3b25a; outline-offset: 1px; }
+/* Sem foto, o nome não fica embaixo do X. */
+.place-pop .place-pop__name { padding-right: 28px; }
+.place-pop__photo + .place-pop__name { padding-right: 0; }
+.place-pop__credit { display: block; margin-top: 6px; font-size: 11px; color: var(--ink-muted); }
+
+/* ---- Foto com botão "Ampliar" ------------------------------------------------- */
+.photo { position: relative; line-height: 0; cursor: zoom-in; }
+.photo__zoom {
+  position: absolute; right: 6px; bottom: 6px;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%;
+  color: #f3efe6; background: rgba(24, 24, 26, .8);
+  cursor: pointer;
+}
+.photo__zoom svg { width: 14px; height: 14px; }
+.photo__zoom:hover { color: #e3b25a; background: rgba(24, 24, 26, .95); }
+.photo__zoom:focus-visible { outline: 2px solid #e3b25a; outline-offset: 1px; }
+.place-pop .photo { margin-bottom: 8px; }
+.place-pop .photo .place-pop__photo { margin-bottom: 0; }
+
+/* ---- Visualizador (foto ampliada) ---------------------------------------------- */
+.viewer {
+  max-width: min(1200px, 94vw); max-height: 94vh;
+  padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg-100); color: var(--ink);
+  overflow: hidden;
+}
+.viewer::backdrop { background: rgba(0, 0, 0, .8); }
+.viewer__fig { margin: 0; }
+.viewer__fig img {
+  display: block;
+  max-width: 100%; max-height: calc(94vh - 48px);
+  width: auto; height: auto; margin: 0 auto;
+}
+.viewer__fig figcaption { padding: 10px 14px; font: 400 13px/18px var(--font-sans); }
+.viewer__fig figcaption small { color: var(--ink-muted); margin-left: 6px; }
+.viewer__close {
+  position: absolute; top: 8px; right: 8px;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%;
+  font: 400 22px/1 var(--font-sans);
+  color: #f3efe6; background: rgba(24, 24, 26, .8);
+  cursor: pointer;
+}
+.viewer__close:hover { color: #e3b25a; }
+.viewer__close:focus-visible { outline: 2px solid #e3b25a; outline-offset: 1px; }
+
+/* ---- Cartão do fato, dentro do mapa -------------------------------------------- */
+.map-card {
+  position: absolute; top: 8px; right: 8px; z-index: 1001; /* acima do Leaflet */
+  width: min(300px, 46%);
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  display: grid; gap: var(--space-2); align-content: start;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--bg-100) 94%, transparent);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.map.is-region .map-card { display: none; } /* no mapa de Takistan, some */
+.map-card .fact { min-height: 0; padding-right: 22px; }
+.map-card .fact__photos { grid-template-columns: 1fr 1fr; }
+.map-card__min {
+  position: absolute; top: 6px; right: 6px;
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  padding: 0; border: 0; border-radius: 50%;
+  font: 500 18px/1 var(--font-sans);
+  color: var(--ink-muted); background: transparent;
+  cursor: pointer;
+}
+.map-card__min:hover { color: var(--ink); background: var(--bg-300); }
+.map-card__min:focus-visible { outline: 2px solid var(--sand); outline-offset: 1px; }
+/* Recolhido: o cartão vira um botão redondo de informação ("i"), no
+   mesmo canto em que estava. Só o botão fica visível. */
+.map-card.is-min,
+.map-card.is-min.is-bottom {
+  width: 40px; height: 40px; min-height: 0; max-height: none;
+  right: auto; padding: 0; overflow: visible;
+  border-radius: 50%;
+  background: rgba(24, 24, 26, .88);
+  border-color: rgba(255, 255, 255, .18);
+}
+.map-card.is-min:not(.is-bottom) { left: auto; right: 8px; }
+.map-card.is-min > :not(.map-card__min) { display: none; }
+.map-card.is-min .map-card__min {
+  inset: 0; width: 100%; height: 100%;
+  font: 700 18px/1 Georgia, "Times New Roman", serif; font-style: italic;
+  color: #e3b25a; background: transparent;
+}
+.map-card.is-min .map-card__min:hover { color: #f3efe6; background: transparent; }
+
+/* Fato com lugar no mapa: o cartão vai para a base, deixando o foco à
+   vista. A direita fica livre para os botões + e −. Texto à esquerda e
+   fotos à direita, para o cartão ficar baixo. */
+.map-card.is-bottom {
+  top: auto; bottom: 8px; left: 8px; right: 52px;
+  width: auto; max-height: 42%;
+}
+/* Duas colunas: o fato à esquerda; fotos, setas e fonte à direita. */
+.map-card.is-bottom {
+  grid-template-columns: 1fr minmax(0, 44%);
+  column-gap: var(--space-4);
+  padding-right: 34px; /* espaço do botão − */
+}
+.map-card.is-bottom .fact { grid-column: 1; grid-row: 1 / span 3; padding-right: 0; }
+.map-card.is-bottom .fact__photos { grid-column: 2; grid-row: 1; margin-top: 0; }
+.map-card.is-bottom .steps { grid-column: 2; grid-row: 2; }
+.map-card.is-bottom .lore__note { grid-column: 2; grid-row: 3; }
+/* Tela estreita: o cartão vai para baixo, na largura toda do mapa. */
+@media (max-width: 640px) {
+  .map-card, .map-card.is-bottom { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-height: 55%; }
+  .map-card.is-bottom { grid-template-columns: 1fr; padding-right: 14px; }
+  .map-card.is-bottom > * { grid-column: 1 !important; grid-row: auto !important; }
+}
+
+/* display: grid acima venceria o atributo hidden; isto garante que some. */
+.fact__photos[hidden] { display: none; }
+
+/* ---- Botão do livro (ao lado da linha do tempo) -------------------------------- */
+.years-bar { display: flex; align-items: flex-start; gap: var(--space-2); }
+.years-bar .years { flex: 1; }
+.years-bar[hidden] { display: none; }
+.story-btn {
+  position: relative; flex: none;
+  width: 30px; height: 30px; margin: 4px 10px 0 0; /* alinhado aos anos; afastado da borda direita */
+  display: grid; place-items: center;
+  padding: 0; border: 1px solid var(--line-strong); border-radius: 50%;
+  background: var(--bg-100); color: var(--ink-muted);
+  cursor: pointer;
+}
+.story-btn svg { width: 15px; height: 15px; }
+.story-btn:hover, .story-btn.is-on { color: var(--sand); border-color: var(--sand); }
+.story-btn:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+/* Tooltip: aparece no hover e no foco do teclado, abaixo do botão. */
+.story-btn::after {
+  content: attr(data-tip);
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 1300;
+  padding: 4px 8px; border-radius: var(--radius-sm);
+  background: var(--ink); color: var(--bg-100);
+  font: 500 12px/16px var(--font-sans); white-space: nowrap;
+  opacity: 0; transform: translateY(-2px); pointer-events: none;
+  transition: opacity .15s, transform .15s;
+}
+.story-btn:hover::after, .story-btn:focus-visible::after { opacity: 1; transform: none; }
+.story-btn.is-on::after { content: "Voltar ao mapa"; }
+
+/* ---- Aba "História completa" -------------------------------------------------- */
+.story { display: grid; gap: var(--space-2); }
+.story[hidden] { display: none; }
+.story__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.story__site { font: 500 12px/16px var(--font-sans); color: var(--sand); }
+.story__scroll {
+  position: relative; /* base para o offsetTop dos capítulos */
+  max-height: min(72vh, 760px);
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6);
+  background: var(--bg-100);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: 400 15px/26px var(--font-sans);
+  color: var(--ink);
+}
+.story__scroll:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+.story__state { margin: 0; color: var(--ink-muted); }
+.story__state a { color: var(--sand); }
+.story__kicker {
+  margin: 0; font: 700 11px/16px var(--font-type);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--sand);
+}
+.story__name { margin: 2px 0 var(--space-3); font: 700 22px/28px var(--font-sans); }
+.toc {
+  margin-bottom: var(--space-4); padding: var(--space-3);
+  background: var(--bg-200); border-radius: var(--radius-sm);
+}
+.toc__label { margin: 0 0 4px; font: 700 11px/16px var(--font-type); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); }
+.toc ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.toc a { display: block; padding: 3px 0; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 20px; }
+.toc a:hover { color: var(--sand); }
+.toc a small { color: var(--ink-muted); }
+.toc__part a { margin-top: 6px; font-weight: 700; font-size: 12px; letter-spacing: .06em; color: var(--sand); }
+.toc li:not(.toc__part) a { padding-left: 12px; }
+.toc__n { color: var(--sand); font-weight: 600; }
+.story__chapter { scroll-margin-top: 8px; }
+.story__chapter p { margin: 0 0 var(--space-3); }
+.story__part {
+  margin: var(--space-6) 0 var(--space-3); padding-top: var(--space-4);
+  border-top: 1px solid var(--line-strong);
+  font: 700 13px/18px var(--font-type); letter-spacing: .12em; text-transform: uppercase; color: var(--sand);
+  text-align: center;
+}
+.story__title { margin: var(--space-4) 0 var(--space-2); font: 700 17px/24px var(--font-sans); }
+.story__title small { font-weight: 500; color: var(--ink-muted); }
+.story__n { color: var(--sand); }
+.story__quote {
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--sand);
+  background: color-mix(in srgb, var(--sand) 10%, transparent);
+  font-style: italic; font-weight: 500;
+}
+/* Cronologia: datas com uma linha vertical, como uma linha do tempo. */
+.story__mark {
+  position: relative; margin: var(--space-3) 0 2px; padding-left: 18px;
+  font: 700 14px/20px var(--font-sans); color: var(--sand);
+}
+.story__mark::before {
+  content: ""; position: absolute; left: 2px; top: 6px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--sand);
+}
+.story__mark--item { padding-left: 34px; font-size: 13px; color: var(--ink); }
+.story__mark--item::before { left: 20px; width: 6px; height: 6px; top: 7px; background: var(--ink-muted); }
+.story__chapter .story__mark-text { margin-left: 5px; padding-left: 13px; border-left: 1px solid var(--line-strong); }
+.story__chapter .story__mark-text--item { margin-left: 23px; }
+.story__foot { margin: var(--space-4) 0 0; font-size: 12px; color: var(--ink-muted); }
+.story__foot a { color: var(--sand); }
+
+/* ---- Tour guiado --------------------------------------------------------------- */
+.tour-ring {
+  position: fixed; z-index: 2000;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--sand), 0 0 0 9999px rgba(0, 0, 0, .62);
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease, opacity .2s;
+}
+.tour-card {
+  position: fixed; z-index: 2001;
+  width: min(320px, calc(100vw - 16px));
+  padding: 14px 16px;
+  background: var(--bg-100); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  opacity: 0; visibility: hidden;
+  transition: left .3s ease, top .3s ease, opacity .2s;
+}
+.tour-ring.is-on, .tour-card.is-on { opacity: 1; visibility: visible; }
+.tour-card__step { margin: 0; font: 700 11px/16px var(--font-type); letter-spacing: .12em; text-transform: uppercase; color: var(--sand); }
+.tour-card__title { margin: 2px 0 4px; font: 700 16px/22px var(--font-sans); }
+.tour-card__text { margin: 0; font: 400 14px/21px var(--font-sans); color: var(--ink); }
+.tour-card__actions { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.tour-card__skip {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 12px/16px var(--font-sans); color: var(--ink-muted); text-decoration: underline;
+}
+.tour-card__skip:hover { color: var(--ink); }
+.tour-card__dots { display: flex; gap: 4px; margin-right: auto; margin-left: var(--space-2); }
+.tour-card__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.tour-card__dots i.is-on { background: var(--sand); }
+.tour-card [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tour-ring, .tour-card { transition: none; } }
+
+/* Botão do tour: o mesmo estilo do livro, do lado esquerdo da linha do tempo. */
+.story-btn--left { margin: 4px 0 0 10px; }
+.story-btn--left::after { right: auto; left: 0; }
