@@ -1,0 +1,91 @@
+<!-- Guia "Tá se sentindo perdido?" (gerado pelo cmd/export do haufen-guia).
+     Inclua este arquivo onde o botão do guia deve aparecer. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/guia-a6a7fe67/tokens.css">
+<link rel="stylesheet" href="/guia-a6a7fe67/ds/components/bundle.css">
+<link rel="stylesheet" href="/guia-a6a7fe67/page.css">
+<div class="hg-guia">
+<!-- guia:botao (o cmd/export copia o que está entre as marcas guia:) -->
+      <button class="r-lost" id="hg-lost" aria-pressed="false">
+        Tá se sentindo perdido?
+      </button>
+      <!-- /guia:botao -->
+<!-- guia:conteudo -->
+      <!-- O balão do guia entra aqui. aria-live: leitores de tela anunciam cada balão novo. -->
+      <div class="hg-balloon-slot" id="hg-balloonSlot" aria-live="polite"></div>
+
+      <!-- Consulta da lore, um fato por vez: faixa de anos, mapa que
+           aproxima o lugar do fato, o fato em si e as setas. -->
+      <section class="hg-lore" id="hg-lore" aria-label="Linha do tempo de Nasdara" hidden>
+        <div class="hg-years-bar" id="hg-yearsBar">
+          <!-- Tour guiado: explica cada parte do guia, passo a passo. -->
+          <button class="hg-story-btn hg-story-btn--left" id="hg-tourBtn" type="button" aria-label="Fazer o tour do guia"
+                  data-tip="Fazer o tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button>
+          <nav class="hg-years" id="hg-years" aria-label="Anos"><!-- botões, pelo app.js --></nav>
+          <!-- Abre a aba com a história completa. data-tip = texto do tooltip. -->
+          <button class="hg-story-btn" id="hg-storyBtn" type="button" aria-label="Ler a história completa"
+                  aria-controls="hg-story" aria-expanded="false" data-tip="Ler a história completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button>
+        </div>
+
+        <!-- Aba "História completa": a seção de história do site, inteira,
+             com sumário. Ocupa o lugar do mapa enquanto está aberta. -->
+        <section class="hg-story" id="hg-story" aria-label="História completa" hidden>
+          <header class="hg-story__head">
+            <button class="r-btn r-btn--secondary r-btn--sm" id="hg-storyBack" type="button">← Voltar ao mapa</button>
+            <a class="hg-story__site" id="hg-storySite" target="_blank" rel="noopener">Abrir no site ↗</a>
+          </header>
+          <div class="hg-story__scroll" id="hg-storyScroll" tabindex="0">
+            <p class="hg-story__state" id="hg-storyState">Carregando a história…</p>
+            <div id="hg-storyBody"></div>
+          </div>
+        </section>
+
+        <div class="hg-map" id="hg-map">
+          <!-- O Leaflet desenha o mapa de Nasdara aqui (ver app.js). -->
+          <div class="hg-map__leaflet" id="hg-leaflet" role="img"></div>
+
+          <!-- Mapa de fora: Takistan e vizinhos. Fica por cima do mapa de
+               Nasdara quando o botão abaixo é ligado. -->
+          <div class="hg-map__region" id="hg-region" hidden>
+            <!-- Segundo mapa interativo (Leaflet), criado ao abrir pela 1ª vez. -->
+            <div class="hg-map__leaflet" id="hg-regionLeaflet" role="img"></div>
+            <a class="hg-map__full" id="hg-regionCredit" target="_blank" rel="noopener"></a>
+          </div>
+          <button class="hg-map__toggle" id="hg-regionToggle" type="button" aria-pressed="false" hidden>Ver Takistan e vizinhos</button>
+
+          <!-- Cartão do fato do ano, flutuando no canto do mapa. O botão −
+               recolhe o cartão (fica só o título e as setas) para ver o mapa. -->
+          <div class="hg-map-card" id="hg-mapCard">
+            <button class="hg-map-card__min" id="hg-cardMin" type="button" aria-expanded="true" aria-controls="hg-mapCard" title="Recolher">−</button>
+            <!-- aria-live: leitores de tela leem o fato novo quando ele troca. -->
+            <article class="hg-fact" id="hg-fact" aria-live="polite"></article>
+            <!-- Fotos dos lugares do fato. Fora do <article> para, com o cartão
+                 na base, ficarem numa coluna à direita junto das setas. -->
+            <div class="hg-fact__photos" id="hg-factPhotos" hidden></div>
+            <div class="hg-steps">
+              <button class="r-btn r-btn--secondary r-btn--sm" id="hg-prev" type="button" aria-label="Fato anterior">←</button>
+              <span class="hg-steps__count" id="hg-count"></span>
+              <button class="r-btn r-btn--secondary r-btn--sm" id="hg-next" type="button" aria-label="Próximo fato">→</button>
+            </div>
+            <p class="hg-lore__note" id="hg-loreSource"></p>
+          </div>
+        </div>
+        <!-- Resumo do ponto tocado no mapa da região (só aparece nele). -->
+        <p class="hg-region-info" id="hg-regionInfo" aria-live="polite" hidden></p>
+
+      </section>
+      <!-- /guia:conteudo -->
+</div>
+<!-- guia:visualizador -->
+<!-- Visualizador de fotos: abre por cima de tudo ao tocar em "Ampliar".
+     <dialog> já traz o fundo escuro, o foco preso dentro e o Esc para fechar. -->
+<dialog class="hg-viewer" id="hg-viewer" aria-label="Foto ampliada">
+  <button class="hg-viewer__close" id="hg-viewerClose" type="button" aria-label="Fechar foto">×</button>
+  <figure class="hg-viewer__fig">
+    <img id="hg-viewerImg" alt="">
+    <figcaption><b id="hg-viewerName"></b> <small id="hg-viewerCredit"></small></figcaption>
+  </figure>
+</dialog>
+<!-- /guia:visualizador -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script type="module" src="/guia-a6a7fe67/app.js"></script>
