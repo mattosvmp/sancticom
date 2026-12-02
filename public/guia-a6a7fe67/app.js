@@ -5,6 +5,12 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
+
+// Pasta do guia: a mesma pasta deste app.js (import.meta.url é o endereço
+// do próprio arquivo). Os dados e imagens são achados a partir dela, então
+// o guia funciona em qualquer pasta do site, sem configurar nada.
+const BASE = new URL(".", import.meta.url);
+const asset = (path) => new URL(path, BASE).href; // "img/x.jpg" → endereço completo
 const lost = $("#hg-lost"), slot = $("#hg-balloonSlot"), lore = $("#hg-lore");
 const map = $("#hg-map"); // a "janela" do mapa (o Leaflet desenha dentro de #leaflet)
 
@@ -21,7 +27,7 @@ const ZOOM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 // Foto com o botão "Ampliar" no canto. Usada no balão do mapa e nos fatos.
 const photoHTML = (p, cls) => `
   <div class="hg-photo">
-    <img class="${cls}" src="${esc(p.photo)}" alt="Foto de ${esc(p.name)}" loading="lazy" width="1376" height="768">
+    <img class="${cls}" src="${esc(asset(p.photo))}" alt="Foto de ${esc(p.name)}" loading="lazy" width="1376" height="768">
     <button class="hg-photo__zoom" type="button" aria-label="Ampliar foto de ${esc(p.name)}" title="Ampliar">${ZOOM_ICON}</button>
   </div>`;
 
@@ -38,7 +44,7 @@ let hasView = false;  // o Leaflet só anima depois de ter uma posição inicial
 
 // ---- Carregar -------------------------------------------------------------------
 async function loadLore() {
-  const res = await fetch("api/lore.json");
+  const res = await fetch(asset("api/lore.json"));
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   events = data.events;
@@ -123,7 +129,7 @@ function setupMap(m) {
   S = m.size / 2 ** m.maxNativeZoom;
   const bounds = L.latLngBounds([-S, 0], [0, S]);
   leaflet = newMap("hg-leaflet", bounds);
-  L.tileLayer(m.tiles, {
+  L.tileLayer(asset(m.tiles), {
     bounds,
     noWrap: true,                     // o mapa não se repete para os lados
     minNativeZoom: 0,
@@ -442,7 +448,7 @@ function setupRegionMap() {
   const r = regionData;
   const bounds = L.latLngBounds([-r.height, 0], [0, r.width]);
   regionMap = newMap("hg-regionLeaflet", bounds);
-  L.imageOverlay(r.image, bounds, { alt: r.alt }).addTo(regionMap);
+  L.imageOverlay(asset(r.image), bounds, { alt: r.alt }).addTo(regionMap);
 
   // Cidades: pontinhos sobre os pontos pretos do próprio mapa.
   (r.places || []).forEach((p) =>
@@ -563,7 +569,7 @@ function showStory(on) {
 async function loadStory() {
   storyLoaded = true;
   try {
-    const res = await fetch("api/historia.json");
+    const res = await fetch(asset("api/historia.json"));
     if (!res.ok) throw new Error(res.status);
     renderStory(await res.json());
   } catch (err) {
@@ -694,7 +700,7 @@ const tour = (() => {
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", place);
     window.removeEventListener("scroll", place, true);
-    try { localStorage.setItem("tourSeen", "1"); } catch {}
+    try { localStorage.setItem("hg-tourSeen", "1"); } catch {}
     lastFocus?.focus?.();
   }
 
@@ -757,7 +763,7 @@ const tour = (() => {
 // ---- Visualizador de fotos ---------------------------------------------------------
 const viewer = $("#hg-viewer");
 function openPhoto(p) {
-  $("#hg-viewerImg").src = p.photo;
+  $("#hg-viewerImg").src = asset(p.photo);
   $("#hg-viewerImg").alt = `Foto de ${p.name}`;
   $("#hg-viewerName").textContent = p.name;
   $("#hg-viewerCredit").textContent = p.photoCredit || "";
@@ -808,7 +814,7 @@ function open() {
   go(0);
   // Primeira vez: o tour começa sozinho (depois que o mapa se ajeitou).
   let seen = false;
-  try { seen = localStorage.getItem("tourSeen") === "1"; } catch {}
+  try { seen = localStorage.getItem("hg-tourSeen") === "1"; } catch {}
   if (!seen) setTimeout(() => tour.start(), 400);
 }
 
@@ -832,6 +838,8 @@ slot.addEventListener("click", (e) => {
 // ---- Seletor de tema (só no protótipo) ----------------------------------------
 // Começa no tema do sistema; o botão força o outro via <html data-theme>.
 // O tokens.css já tem as variáveis dos dois temas.
+// Só existe na página do protótipo: num site que já tem tema próprio,
+// sem o botão #hg-theme, este bloco não faz nada.
 const themeBtn = $("#hg-theme");
 const systemLight = window.matchMedia("(prefers-color-scheme: light)");
 function currentTheme() {
@@ -841,12 +849,14 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeBtn.textContent = theme === "light" ? "Modo escuro" : "Modo claro";
   // localStorage pode falhar (aba anônima etc.): o tema só não é lembrado.
-  try { localStorage.setItem("theme", theme); } catch {}
+  try { localStorage.setItem("hg-theme", theme); } catch {}
 }
-themeBtn.addEventListener("click", () => applyTheme(currentTheme() === "light" ? "dark" : "light"));
-let saved = null;
-try { saved = localStorage.getItem("theme"); } catch {}
-applyTheme(saved || currentTheme());
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => applyTheme(currentTheme() === "light" ? "dark" : "light"));
+  let saved = null;
+  try { saved = localStorage.getItem("hg-theme"); } catch {}
+  applyTheme(saved || currentTheme());
+}
 
 // Se a história não carregar, o botão do guia some: o guia é opcional e
 // nunca pode atrapalhar quem só quer escrever.

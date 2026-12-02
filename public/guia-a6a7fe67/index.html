@@ -25,13 +25,15 @@
   <section class="r-panel" aria-label="História do Personagem">
     <header class="r-panel__head">
       <h3 class="r-panel__title">História do Personagem</h3>
+      <!-- guia:botao (o cmd/export copia o que está entre as marcas guia:) -->
       <button class="r-lost" id="hg-lost" aria-pressed="false">
-        <span class="r-lost__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M12 3v2"/><path d="M8 7h8l-1 2H9z"/><rect x="8" y="9" width="8" height="10" rx="2"/><path d="M12 12v4M9 21h6"/></svg></span>
         Tá se sentindo perdido?
       </button>
+      <!-- /guia:botao -->
     </header>
 
     <div class="r-panel__body">
+      <!-- guia:conteudo -->
       <!-- O balão do guia entra aqui. aria-live: leitores de tela anunciam cada balão novo. -->
       <div class="hg-balloon-slot" id="hg-balloonSlot" aria-live="polite"></div>
 
@@ -95,6 +97,7 @@
         <p class="hg-region-info" id="hg-regionInfo" aria-live="polite" hidden></p>
 
       </section>
+      <!-- /guia:conteudo -->
 
       <!-- Dica de uso do editor, logo acima dele. -->
       <div class="r-info" role="note">
@@ -127,6 +130,7 @@
     </footer>
   </section>
 </main>
+<!-- guia:visualizador -->
 <!-- Visualizador de fotos: abre por cima de tudo ao tocar em "Ampliar".
      <dialog> já traz o fundo escuro, o foco preso dentro e o Esc para fechar. -->
 <dialog class="hg-viewer" id="hg-viewer" aria-label="Foto ampliada">
@@ -136,6 +140,7 @@
     <figcaption><b id="hg-viewerName"></b> <small id="hg-viewerCredit"></small></figcaption>
   </figure>
 </dialog>
+<!-- /guia:visualizador -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <!-- type="module": as variáveis e funções do app.js (ex.: $, open, close)
      ficam só dentro dele, sem sobrescrever o $ do jQuery nem o window.open

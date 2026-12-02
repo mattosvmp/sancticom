@@ -1,17 +1,22 @@
-import { Inter, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import Layout from "components/Layout";
 import "styles/globals.css";
 
 // Montserrat é a família da logo; Inter cuida dos textos corridos.
-const titulos = Montserrat({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// As fontes ficam no próprio repositório (styles/fonts, subconjunto latino
+// das versões variáveis do Google Fonts, licença OFL). Assim o build não
+// depende de baixar nada do Google: o next/font/google quebrava quando o
+// Google mudava o formato da resposta.
+const titulos = localFont({
+  src: "../styles/fonts/montserrat-latin.woff2",
+  weight: "500 700",
   variable: "--fonte-titulos",
   display: "swap",
 });
 
-const textos = Inter({
-  subsets: ["latin"],
+const textos = localFont({
+  src: "../styles/fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--fonte-textos",
   display: "swap",
 });
