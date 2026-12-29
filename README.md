@@ -6,7 +6,7 @@ Desenvolvimento web com propósito: sites para pequenas empresas e empreendedore
 
 ## Stack
 
-- Next.js 14 (Pages Router) e React 18
+- Next.js 16 (Pages Router) e React 18
 - PostgreSQL 16 em Docker, com migrations em `node-pg-migrate`
 - Jest para os testes de integração da API
 - ESLint, Prettier, Husky e Commitlint (Conventional Commits)
