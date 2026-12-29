@@ -9,12 +9,12 @@ import { NextResponse } from "next/server";
 const BASE = "/guia-a6a7fe67";
 
 // O Next lê o matcher na hora do build: precisa ser texto fixo (com
-// variável ele é ignorado e o middleware rodaria no site inteiro).
+// variável ele é ignorado e o proxy rodaria no site inteiro).
 export const config = {
   matcher: ["/guia-a6a7fe67", "/guia-a6a7fe67/:path*"],
 };
 
-export function middleware(request) {
+export function proxy(request) {
   // Segurança extra: fora da pasta do guia, não faz nada.
   const { pathname } = request.nextUrl;
   if (pathname !== BASE && !pathname.startsWith(`${BASE}/`)) {
